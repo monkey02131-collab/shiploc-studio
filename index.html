@@ -383,18 +383,30 @@ function openCheckout(itemName, amountUsd, sku) {
     btn.onclick = () => window.open(`https://www.paypal.me/${encodeURIComponent(ppMe)}/${amountUsd}USD`, '_blank');
     box.appendChild(btn);
   } else {
-    const btn = document.createElement('button');
-    btn.className = 'btn-main';
-    btn.style.width = '100%';
-    btn.textContent = `Send Instant Order & Receive PayPal Invoice ($${amountUsd})`;
-    btn.onclick = () => {
+    const mkOrderParams = () => {
       const game = document.getElementById('mGame').value.trim() || 'My Steam Game';
       const buyer = document.getElementById('mBuyerEmail').value.trim();
       const subj = `[ShipLoc Order ${sku}] ${itemName} - ${game}`;
       const body = `Hi ShipLoc Studio,\n\nI would like to order: ${itemName} ($${amountUsd} USD)\nGame / Steam URL: ${game}\nDelivery Email: ${buyer}\n\nPlease send the PayPal checkout link / delivery instructions!`;
+      return {subj, body};
+    };
+    const btn = document.createElement('button');
+    btn.className = 'btn-paypal';
+    btn.textContent = `Request Instant PayPal Checkout ($${amountUsd} USD)`;
+    btn.onclick = () => {
+      const {subj, body} = mkOrderParams();
       window.location.href = `mailto:${STORE_CONFIG.contactEmail}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
     };
+    const btnGm = document.createElement('button');
+    btnGm.className = 'btn-ghost';
+    btnGm.style.cssText = 'width:100%;margin-top:8px;font-size:13px;padding:10px;';
+    btnGm.textContent = `Or Open Directly in Gmail Web (${STORE_CONFIG.contactEmail})`;
+    btnGm.onclick = () => {
+      const {subj, body} = mkOrderParams();
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(STORE_CONFIG.contactEmail)}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`, '_blank');
+    };
     box.appendChild(btn);
+    box.appendChild(btnGm);
   }
   document.getElementById('checkoutModal').classList.add('open');
 }
