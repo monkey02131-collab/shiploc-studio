@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShipLoc Studio — Catch Game-Crashing Localization Bugs &amp; Steam 300-Byte Truncations Before Launch</title>
+<meta name="description" content="Free instant game localization &amp; Steamworks 300-byte UTF-8 scanner. Catch broken {0} placeholders, 'Resume -> Job CV' machine translation traps, and order 24h 7-language Steam Storefront localization.">
+<style>
+  :root {
+    --bg: #070b16; --card: #10172b; --card2: #151f3a; --border: #25355f;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --indigo: #6366f1;
+    --ok: #22c55e; --warn: #f59e0b; --err: #ef4444; --pp: #ffc439;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 1px solid rgba(37,53,95,0.6); flex-wrap: wrap; gap: 10px; }
+  .brand { font-weight: 900; font-size: 20px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+  .nav-actions { display: flex; gap: 10px; align-items: center; }
+  .lang-switch { background: var(--card2); color: var(--accent); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 13px; text-decoration: none; }
+  .hero { text-align: center; padding: 52px 0 32px; }
+  .eyebrow { display: inline-block; background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; margin-bottom: 16px; }
+  h1 { font-size: clamp(28px, 4.5vw, 46px); line-height: 1.15; margin: 0 auto 16px; max-width: 880px; letter-spacing: -0.025em; }
+  .hero p { color: var(--muted); font-size: 17px; max-width: 740px; margin: 0 auto 26px; }
+  .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .btn-main { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; text-decoration: none; padding: 13px 22px; border-radius: 10px; font-weight: 800; font-size: 15px; border: none; cursor: pointer; display: inline-block; }
+  .btn-ghost { background: var(--card2); color: var(--text); text-decoration: none; padding: 13px 20px; border-radius: 10px; font-weight: 700; font-size: 15px; border: 1px solid var(--border); cursor: pointer; display: inline-block; }
+  .btn-paypal { background: var(--pp); color: #111827; text-decoration: none; padding: 13px 22px; border-radius: 10px; font-weight: 900; font-size: 15px; border: none; cursor: pointer; display: block; width: 100%; text-align: center; }
+  .btn-paypal:hover { filter: brightness(1.05); }
+  .horror-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 26px 0 40px; }
+  .horror-pill { background: #0d1426; border: 1px solid var(--border); border-radius: 10px; padding: 12px 15px; font-size: 13px; }
+  .horror-pill .bad { color: #f87171; text-decoration: line-through; font-weight: 700; }
+  .horror-pill .good { color: #4ade80; font-weight: 700; }
+  .sandbox { background: var(--card); border: 1px solid var(--accent); border-radius: 16px; padding: 26px; margin-bottom: 50px; box-shadow: 0 20px 60px rgba(14,165,233,0.09); }
+  .sandbox-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  textarea, input[type="text"], input[type="email"] { width: 100%; background: #090e1c; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-family: Consolas, monospace; font-size: 12.5px; }
+  .res-box { margin-top: 16px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid rgba(37,53,95,0.6); }
+  .tag-c { background: rgba(239,68,68,0.2); color: #fca5a5; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 24px 0 64px; }
+  .price-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+  .price-card.featured { border: 2px solid var(--accent); position: relative; }
+  .pop-tag { position: absolute; top: -12px; right: 20px; background: var(--accent); color: #051021; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
+  .price-amt { font-size: 36px; font-weight: 900; margin: 10px 0 4px; }
+  .price-amt span { font-size: 14px; color: var(--muted); font-weight: 500; }
+  ul.feat { padding-left: 18px; color: #cbd5e1; font-size: 13.5px; margin: 14px 0 22px; }
+  ul.feat li { margin-bottom: 8px; }
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(3,7,18,0.82); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--card); border: 1px solid var(--accent); border-radius: 16px; max-width: 540px; width: 100%; padding: 26px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 0 48px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<script>
+  // === AUTO-MANAGED BY bind_paypal.py ===
+  const STORE_CONFIG = {
+    paypalBusinessEmail: "",
+    paypalMeHandle: "",
+    itchioUrl: "",
+    gumroadUrl: "",
+    contactEmail: "yimingliu048@gmail.com"
+  };
+</script>
+
+<div class="wrap">
+  <nav>
+    <div class="brand">ShipLoc Studio <span style="font-size:12px;color:var(--accent);font-weight:700;">STEAM &amp; INDIE QA</span></div>
+    <div class="nav-actions">
+      <a class="lang-switch" href="sample-qa-certificate.html" target="_blank">View Live 7-Lang QA Sample ↗</a>
+      <button class="lang-switch" onclick="toggleSiteLang()" id="langBtn">中文 / 出海版</button>
+    </div>
+  </nav>
+
+  <!-- ENGLISH VIEW -->
+  <div id="view-en">
+    <section class="hero">
+      <div class="eyebrow">Built for Steam Next Fest &amp; 2027 Indie Launches</div>
+      <h1>Don't Get Review-Bombed on Steam Over <span style="color:var(--accent)">"Resume → Job CV"</span> or Broken <code>{0}</code> Tags.</h1>
+      <p>65%+ of Steam wishlists come from non-English players—but raw AI translations corrupt <code>{0}</code> placeholders, truncate at Steamworks' hidden <strong>300 UTF-8 byte ceiling</strong>, and trigger day-one negative reviews.</p>
+      <div class="cta-row">
+        <a href="#free-scanner" class="btn-main">Run Free Browser Diagnostic</a>
+        <a href="sample-qa-certificate.html" target="_blank" class="btn-ghost">Inspect 7-Lang Sample Deliverable</a>
+        <a href="#pricing" class="btn-ghost">24h 7-Lang Storefront Fix ($49)</a>
+      </div>
+    </section>
+
+    <div class="horror-strip">
+      <div class="horror-pill"><strong>Pause Menu "Resume"</strong><br><span class="bad">简历 / Lebenslauf (Job CV)</span> → <span class="good">继续游戏 / Fortsetzen</span></div>
+      <div class="horror-pill"><strong>Loot Prompt "Open Chest"</strong><br><span class="bad">打开胸部 (Human Torso)</span> → <span class="good">打开宝箱 (Treasure Chest)</span></div>
+      <div class="horror-pill"><strong>Combat Text "Miss!"</strong><br><span class="bad">小姐！ (Young Lady!)</span> → <span class="good">未命中！ (Attack Missed)</span></div>
+      <div class="horror-pill"><strong>CJK Full-Width Crash</strong><br><span class="bad">Dealt ｛0｝ dmg (Runtime Crash)</span> → <span class="good">Dealt {0} dmg</span></div>
+    </div>
+  </div>
+
+  <!-- CHINESE VIEW -->
+  <div id="view-zh" style="display:none">
+    <section class="hero">
+      <div class="eyebrow">专为 Steam 新品节 (Next Fest) 与独立游戏出海打造</div>
+      <h1>别让 <span style="color:var(--accent)">机翻穿帮</span>、<code>｛0｝</code> 崩溃占位符和 <span style="color:var(--accent)">Steam 300 字节截断</span> 毁掉你的海外首周好评率</h1>
+      <p>欧美、俄区、德区、巴葡与土区贡献超 65% Steam 愿望单。直接贴大模型生肉会导致游戏 UI 溢出、富文本标签报错、以及海外玩家一眼出戏的硬伤。</p>
+      <div class="cta-row">
+        <a href="#free-scanner" class="btn-main">免费在线扫描你的游戏文本</a>
+        <a href="sample-qa-certificate.html" target="_blank" class="btn-ghost">查看 7 语种实测质检证书样片</a>
+        <a href="#pricing" class="btn-ghost">24h 商店页 6 语精修 (¥199 / $49)</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- SHARED INTERACTIVE FREE LEAD-MAGNET SANDBOX -->
+  <section class="sandbox" id="free-scanner">
+    <div class="sandbox-head">
+      <div>
+        <strong style="font-size:17px;">Free Instant CSV Localization &amp; Steam 300-Byte UTF-8 Diagnostic</strong>
+        <div style="font-size:12.5px;color:var(--muted);">100% client-side in your browser — your game strings never leave your device.</div>
+      </div>
+      <button class="btn-ghost" style="padding:7px 13px;font-size:12.5px;" onclick="loadBrokenSample()">Reset Sample Bugs</button>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label style="font-size:12.5px;font-weight:700;color:var(--accent);display:block;margin-bottom:5px;">Steamworks Short Description Live 300 UTF-8 Byte Gauge:</label>
+      <input type="text" id="freeShortDesc" oninput="checkFreeBytes()" value="《时铸：裂界》是一款快节奏肉鸽卡牌构筑游戏！在深渊迷宫中收集超过 240 张禁忌遗物与法术卡牌，自由组合疯狂的连击流派，击败镇守地底的远古巨龙与混沌领主，每次冒险都有截然不同的随机事件与抉择，书写属于你的传奇史诗！">
+      <div id="freeByteOut" style="font-size:12.5px;margin-top:5px;font-weight:700;"></div>
+    </div>
+
+    <label style="font-size:12.5px;font-weight:700;color:var(--accent);display:block;margin-bottom:5px;">In-Game Localization Table Snippet (<code>Key,en,zh-cn,zh-tw,de,ru</code> — up to 30 rows free):</label>
+    <textarea id="demoCsv" rows="7">Key,en,zh-cn,zh-tw,de,ru
+UI_RESUME,Resume,个人简历,個人履歷,Lebenslauf,Резюме
+UI_CHEST,Open Chest,打开胸部,打開胸部,Brust öffnen,Открыть грудь
+COMBAT_MISS,Miss!,小姐！,小姐！,Fräulein!,Мисс!
+HUD_DMG,Dealt {0} damage,造成了｛0｝点伤害,隻造成了{0}點傷害,{0} Schaden,Нанесено урона
+INV_TIP,<color=#ff0>Bag</color> (%d),<color=#ff0>背包 (％d),<color=#ff0>揹包</color> (%d),<color=#ff0>Tasche</color> (%d),<color=#ff0>Сумка</color> (% s)</textarea>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button class="btn-main" style="padding:10px 20px;font-size:14px;" onclick="scanFreeBox()">Scan Strings Now</button>
+      <span id="scanSummary" style="font-size:13.5px;font-weight:700;"></span>
+    </div>
+    <div class="res-box" id="freeResBox"></div>
+  </section>
+
+  <!-- PRICING: 3-TIER PAYPAL + MULTI-CHANNEL CHECKOUT -->
+  <h2 style="text-align:center;font-size:28px;margin-bottom:6px;" id="pricing">Ship Clean Across Every Steam Region</h2>
+  <p style="text-align:center;color:var(--muted);margin-top:0;">Instant offline tooling or 24-hour human-verified gamer localization. Secure PayPal checkout.</p>
+
+  <div class="pricing" id="pricing-en">
+    <div class="price-card">
+      <div>
+        <div style="color:var(--accent);font-weight:800;font-size:12.5px;">SELF-SERVE OFFLINE SUITE + CI CLI</div>
+        <h3 style="margin:6px 0 0;font-size:21px;">ShipLoc Pro Studio v1.0</h3>
+        <div class="price-amt">$15 <span>USD · one-time · lifetime license</span></div>
+        <ul class="feat">
+          <li><strong>Unlimited rows</strong> for Unity/Godot/Unreal <code>.csv</code>, <code>.tsv</code>, <code>.json</code> &amp; <code>.po</code></li>
+          <li><strong>1-Click Auto-Fix</strong> for full-width <code>｛0｝</code>/<code>％s</code> &amp; CJK conversion traps</li>
+          <li><strong>100+ Gaming False-Friend Rules</strong> across 8 Steam languages</li>
+          <li><strong>Steam BBCode Compiler</strong> + 300-Byte meter + Capsule Safe-Zone overlay</li>
+          <li><strong>Zero-dependency Python CLI + GitHub Action</strong> PR gate</li>
+        </ul>
+      </div>
+      <button class="btn-paypal" onclick="openCheckout('ShipLoc Pro Studio v1.0 (Offline App + CLI)', 15, 'PRO-15')">Buy Now with PayPal — $15</button>
+    </div>
+
+    <div class="price-card featured">
+      <div class="pop-tag">MOST POPULAR · 24H DELIVERY</div>
+      <div>
+        <div style="color:var(--accent);font-weight:800;font-size:12.5px;">DONE-FOR-YOU STOREFRONT PACK</div>
+        <h3 style="margin:6px 0 0;font-size:21px;">7-Lang Steam Store Page Fix</h3>
+        <div class="price-amt">$49 <span>USD · flat (up to 800 English words)</span></div>
+        <ul class="feat">
+          <li><strong>7 Top Wishlist Languages:</strong> ZH-CN, ZH-TW, DE, RU, PT-BR, TR &amp; ES</li>
+          <li><strong>Authentic PC Gamer Phrasing:</strong> Genre-accurate roguelike / RPG / survival / tactics idioms</li>
+          <li><strong>Guaranteed &lt;300 UTF-8 Bytes</strong> on every Short Description</li>
+          <li><strong>Ready-to-Paste Steamworks BBCode</strong> preserving <code>{STEAM_APP_IMAGE}</code> GIFs</li>
+          <li><strong>Signed HTML QA Certificate</strong> (<a href="sample-qa-certificate.html" target="_blank" style="color:var(--accent)">see sample</a>)</li>
+        </ul>
+      </div>
+      <button class="btn-paypal" onclick="openCheckout('24h 7-Language Steam Storefront Pack', 49, 'STORE-49')">Order via PayPal — $49</button>
+    </div>
+
+    <div class="price-card">
+      <div>
+        <div style="color:var(--accent);font-weight:800;font-size:12.5px;">NEXT FEST COMPLETE LAUNCH BUNDLE</div>
+        <h3 style="margin:6px 0 0;font-size:21px;">Store Page + Demo UI Pack</h3>
+        <div class="price-amt">$99 <span>USD · Store + up to 1,500 UI words</span></div>
+        <ul class="feat">
+          <li><strong>Everything in the $49 Storefront Pack</strong> (all 7 languages + BBCode)</li>
+          <li><strong>Up to 1,500 In-Game Demo Words</strong> (menus, cards, HUD, tutorials, settings)</li>
+          <li><strong>Zero-Crash Verification:</strong> 100% intact <code>{0}</code>, <code>%s</code>, <code>&lt;color&gt;</code> tags</li>
+          <li><strong>UI Button Width Audit</strong> to prevent German/Russian text overflow</li>
+          <li><strong>Includes ShipLoc Pro v1.0 ($15 value) Free</strong></li>
+        </ul>
+      </div>
+      <button class="btn-paypal" onclick="openCheckout('Steam Storefront + Next Fest Demo UI Bundle', 99, 'BUNDLE-99')">Order Bundle via PayPal — $99</button>
+    </div>
+  </div>
+
+  <!-- CHINESE PRICING CARDS -->
+  <div class="pricing" id="pricing-zh" style="display:none">
+    <div class="price-card">
+      <div>
+        <div style="color:var(--accent);font-weight:800;font-size:13px;">买断制离线工具包 + CI 门禁</div>
+        <h3 style="margin:6px 0 0;font-size:21px;">ShipLoc Pro 离线专业版</h3>
+        <div class="price-amt">¥39 <span>或 $15 PayPal · 永久买断</span></div>
+        <ul class="feat">
+          <li>不限行数扫描 Unity / Godot / Unreal <code>.csv / .json / .po</code></li>
+          <li>一键修复全角损坏占位符 <code>｛0｝/％s</code> 与繁中错字（揹包→背包）</li>
+          <li>内置 8 国语言 100+ 游戏高频机翻穿帮词库</li>
+          <li>Steam 300 字节截断仪 + BBCode 排版器 + 胶囊图安全区叠图体检</li>
+        </ul>
+      </div>
+      <button class="btn-paypal" onclick="openCheckout('ShipLoc Pro Studio v1.0 (Offline App + CLI)', 15, 'PRO-15')">PayPal 立即购买 ($15) / 预约国内发货</button>
+    </div>
+
+    <div class="price-card featured">
+      <div class="pop-tag">新品节救急首选 · 24 小时交付</div>
+      <div>
+        <div style="color:var(--accent);font-weight:800;font-size:13px;">商店页出海精修代办服务</div>
+        <h3 style="margin:6px 0 0;font-size:21px;">Steam 商店页 6 国母语精修包</h3>
+        <div class="price-amt">¥199 <span>或 $49 PayPal (800词内全包)</span></div>
+        <ul class="feat">
+          <li><strong>覆盖高购买力核心语区：</strong>美式英语、德语、俄语、巴西葡语、土耳其语、正体繁中</li>
+          <li><strong>纯正欧美/俄区 PC 玩家黑话：</strong>告别中式英语和生硬机翻腔</li>
+          <li><strong>每语种短简介严格 &lt;300 UTF-8 字节：</strong>后台一次粘贴通过绝不截断</li>
+          <li><strong>即贴即用 Steamworks BBCode</strong> + <a href="sample-qa-certificate.html" target="_blank" style="color:var(--accent)">官方级 HTML 质检证书</a></li>
+        </ul>
+      </div>
+      <button class="btn-paypal" onclick="openCheckout('24h Steam Storefront Multi-Language Pack', 49, 'STORE-49')">下单 24h 商店页精修 ($49 / ¥199)</button>
+    </div>
+
+    <div class="price-card">
+      <div>
+        <div style="color:var(--accent);font-weight:800;font-size:13px;">商店页 + 试玩版全套过审</div>
+        <h3 style="margin:6px 0 0;font-size:21px;">商店页 + Demo 文本双修包</h3>
+        <div class="price-amt">¥399 <span>或 $99 PayPal (含 Demo 1500词)</span></div>
+        <ul class="feat">
+          <li>包含商店页 6 国语言精修与 BBCode 排版全套交付</li>
+          <li>外加 1500 词内 Demo 游戏内 UI / 卡牌 / 教学文本多语精校</li>
+          <li>100% 校验 <code>{0}</code>、<code>%s</code>、<code>&lt;color&gt;</code> 零崩溃与按钮防溢出</li>
+          <li>免费赠送 ShipLoc Pro 离线工具包永久授权</li>
+        </ul>
+      </div>
+      <button class="btn-paypal" onclick="openCheckout('Steam Storefront + Demo UI Bundle', 99, 'BUNDLE-99')">下单全套双修包 ($99 / ¥399)</button>
+    </div>
+  </div>
+
+  <footer>
+    ShipLoc Studio · Zero-Crash Indie Game Localization &amp; Steamworks Compliance · Direct Support: <a id="footerEmail" style="color:var(--accent)" href="#"></a>
+  </footer>
+</div>
+
+<!-- CHECKOUT & INTAKE MODAL -->
+<div class="modal-backdrop" id="checkoutModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="font-size:18px;" id="mTitle">Order ShipLoc</strong>
+      <button onclick="closeModal()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">✕</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px;" id="mDesc"></p>
+
+    <div style="margin-bottom:12px;">
+      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Your Steam App URL / Game Title (optional for Pro Tool):</label>
+      <input type="text" id="mGame" placeholder="e.g. store.steampowered.com/app/123456 or Game Name">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Delivery Email (where we send your ZIP / 7-language pack):</label>
+      <input type="email" id="mBuyerEmail" placeholder="you@indiegame.com">
+    </div>
+
+    <div id="mPayButtons"></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:12px;text-align:center;">
+      24-hour turnaround guarantee on Storefront Packs · 100% refund if `<300-byte` or placeholder QA fails.
+    </div>
+  </div>
+</div>
+
+<script>
+let isZH = false;
+function toggleSiteLang() {
+  isZH = !isZH;
+  document.getElementById('view-en').style.display = isZH ? 'none' : 'block';
+  document.getElementById('pricing-en').style.display = isZH ? 'none' : 'grid';
+  document.getElementById('view-zh').style.display = isZH ? 'block' : 'none';
+  document.getElementById('pricing-zh').style.display = isZH ? 'grid' : 'none';
+  document.getElementById('langBtn').textContent = isZH ? 'English / Global' : '中文 / 出海版';
+}
+
+function checkFreeBytes() {
+  const s = document.getElementById('freeShortDesc').value.replace(/\s+/g,' ').trim();
+  const b = new TextEncoder().encode(s).length;
+  const el = document.getElementById('freeByteOut');
+  if (b > 300) {
+    el.style.color = 'var(--err)';
+    el.textContent = `⚠ ${b} / 300 UTF-8 Bytes (${s.length} chars) — OVER LIMIT BY ${b-300} BYTES! Steamworks will reject or cut off mid-sentence.`;
+  } else {
+    el.style.color = 'var(--ok)';
+    el.textContent = `✓ ${b} / 300 UTF-8 Bytes (${s.length} chars) — Safe for Steamworks (${300-b} bytes left).`;
+  }
+}
+
+const MINI_FF = {
+  "resume": ["简历","履歷","lebenslauf","резюме","currículo"],
+  "open chest": ["胸部","brust","грудь","peito"],
+  "miss!": ["小姐","fräulein","мисс","senhorita"]
+};
+
+function scanFreeBox() {
+  const txt = document.getElementById('demoCsv').value.trim();
+  const lines = txt.split(/\r?\n/).slice(0, 31);
+  if (lines.length < 2) return;
+  const hdr = lines[0].split(',');
+  const bugs = [];
+  const tokRe = /\{[0-9A-Za-z_]+\}|%(?:\d+\$)?[sd]/g;
+  for (let i=1; i<lines.length; i++) {
+    const cols = lines[i].split(',');
+    const key = cols[0], en = (cols[1]||'').trim();
+    const enTok = (en.match(tokRe)||[]).join('|');
+    for (let c=2; c<cols.length; c++) {
+      const loc = hdr[c] || `col_${c}`, val = (cols[c]||'').trim();
+      const tTok = (val.match(tokRe)||[]).join('|');
+      if (enTok !== tTok) bugs.push({key, loc, val, msg:`CRASH RISK: Placeholder mismatch (expected ${enTok||'none'})`});
+      if ((en.match(/<color/g)||[]).length && !(val.match(/<\/color>/g)||[]).length) bugs.push({key, loc, val, msg:`UI BREAK: Unclosed <color> RichText tag`});
+      const ff = MINI_FF[en.toLowerCase()];
+      if (ff && ff.some(b => val.toLowerCase().includes(b))) bugs.push({key, loc, val, msg:`GAMING MT TRAP: Literal non-gaming translation for "${en}"`});
+      if (val.includes('揹包') || val.includes('隻造')) bugs.push({key, loc, val, msg:`ZH-TW ORTHO TRAP: Over-converted character ('揹'/'隻')`});
+    }
+  }
+  document.getElementById('scanSummary').textContent = `Detected ${bugs.length} release-blocking issues in ${lines.length-1} keys!`;
+  document.getElementById('scanSummary').style.color = bugs.length ? 'var(--err)' : 'var(--ok)';
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  document.getElementById('freeResBox').innerHTML = bugs.length
+    ? `<table><thead><tr><th>Severity</th><th>Key</th><th>Locale</th><th>Target Value</th><th>Diagnosis</th></tr></thead><tbody>` +
+      bugs.map(b => `<tr><td><span class="tag-c">CRITICAL</span></td><td><code>${esc(b.key)}</code></td><td>${esc(b.loc)}</td><td>${esc(b.val)}</td><td style="color:#fda4af">${esc(b.msg)}</td></tr>`).join('') +
+      `</tbody></table>`
+    : `<div style="color:#4ade80;font-weight:700;">Clean snippet! Unlock unlimited rows, 100+ rules &amp; 1-click Auto-Fix in ShipLoc Pro ($15).</div>`;
+}
+
+function loadBrokenSample() {
+  document.getElementById('demoCsv').value = `Key,en,zh-cn,zh-tw,de,ru
+UI_RESUME,Resume,个人简历,個人履歷,Lebenslauf,Резюме
+UI_CHEST,Open Chest,打开胸部,打開胸部,Brust öffnen,Открыть грудь
+COMBAT_MISS,Miss!,小姐！,小姐！,Fräulein!,Мисс!
+HUD_DMG,Dealt {0} damage,造成了｛0｝点伤害,隻造成了{0}點傷害,{0} Schaden,Нанесено урона
+INV_TIP,<color=#ff0>Bag</color> (%d),<color=#ff0>背包 (％d),<color=#ff0>揹包</color> (%d),<color=#ff0>Tasche</color> (%d),<color=#ff0>Сумка</color> (% s)`;
+  scanFreeBox();
+}
+
+function getEffectivePayPalEmail() {
+  const params = new URLSearchParams(window.location.search);
+  return (params.get('pp') || STORE_CONFIG.paypalBusinessEmail || '').trim();
+}
+
+function openCheckout(itemName, amountUsd, sku) {
+  document.getElementById('mTitle').textContent = `${itemName} — $${amountUsd} USD`;
+  document.getElementById('mDesc').textContent = sku === 'PRO-15'
+    ? 'Pay securely via PayPal to receive ShipLoc-Pro-v1.0.0.zip (Offline HTML5 Studio + Python CLI + GitHub Action).'
+    : 'Pay securely via PayPal, then reply or attach your Steam store copy / CSV file — delivered verified in 24 hours.';
+  const box = document.getElementById('mPayButtons');
+  const ppEmail = getEffectivePayPalEmail();
+  const ppMe = (STORE_CONFIG.paypalMeHandle || '').trim();
+
+  box.innerHTML = '';
+  if (ppEmail) {
+    const btn = document.createElement('button');
+    btn.className = 'btn-paypal';
+    btn.textContent = `Proceed to PayPal Checkout ($${amountUsd}.00 USD)`;
+    btn.onclick = () => {
+      const game = document.getElementById('mGame').value.trim();
+      const buyer = document.getElementById('mBuyerEmail').value.trim();
+      const customNote = [sku, game, buyer].filter(Boolean).join(' | ');
+      const url = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick`
+        + `&business=${encodeURIComponent(ppEmail)}`
+        + `&item_name=${encodeURIComponent(itemName + (game ? ' - ' + game : ''))}`
+        + `&item_number=${encodeURIComponent(sku)}`
+        + `&custom=${encodeURIComponent(customNote)}`
+        + `&amount=${encodeURIComponent(amountUsd.toFixed(2))}`
+        + `&currency_code=USD&no_shipping=1`;
+      window.open(url, '_blank');
+    };
+    box.appendChild(btn);
+  } else if (ppMe) {
+    const btn = document.createElement('button');
+    btn.className = 'btn-paypal';
+    btn.textContent = `Pay $${amountUsd} USD via PayPal.Me`;
+    btn.onclick = () => window.open(`https://www.paypal.me/${encodeURIComponent(ppMe)}/${amountUsd}USD`, '_blank');
+    box.appendChild(btn);
+  } else {
+    const btn = document.createElement('button');
+    btn.className = 'btn-main';
+    btn.style.width = '100%';
+    btn.textContent = `Send Instant Order & Receive PayPal Invoice ($${amountUsd})`;
+    btn.onclick = () => {
+      const game = document.getElementById('mGame').value.trim() || 'My Steam Game';
+      const buyer = document.getElementById('mBuyerEmail').value.trim();
+      const subj = `[ShipLoc Order ${sku}] ${itemName} - ${game}`;
+      const body = `Hi ShipLoc Studio,\n\nI would like to order: ${itemName} ($${amountUsd} USD)\nGame / Steam URL: ${game}\nDelivery Email: ${buyer}\n\nPlease send the PayPal checkout link / delivery instructions!`;
+      window.location.href = `mailto:${STORE_CONFIG.contactEmail}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    };
+    box.appendChild(btn);
+  }
+  document.getElementById('checkoutModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('checkoutModal').classList.remove('open');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const em = document.getElementById('footerEmail');
+  em.textContent = STORE_CONFIG.contactEmail;
+  em.href = 'mailto:' + STORE_CONFIG.contactEmail;
+  checkFreeBytes();
+  scanFreeBox();
+});
+</script>
+</body>
+</html>

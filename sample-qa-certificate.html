@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chronoforge: Shardbound — Official Localization &amp; Steamworks QA Certificate — ShipLoc QA Certificate</title>
+<style>
+  :root {
+    --bg: #0b1020; --card: #131b31; --border: #243154; --text: #e7ecf8;
+    --muted: #93a3c7; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.55; padding: 32px 18px 64px;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+  }
+  .brand { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h1 { margin: 4px 0 6px; font-size: 26px; }
+  .timestamp { color: var(--muted); font-size: 13px; }
+  .badge-pass { background: rgba(34,197,94,0.14); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+  .badge-fail { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.4); padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .section-header h2 { margin: 0; font-size: 19px; }
+  .meta-pill { background: #1c2747; color: var(--accent); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: #0e1528; border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .kpi-val { font-size: 26px; font-weight: 800; }
+  .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi-ok .kpi-val { color: var(--ok); }
+  .kpi-warn .kpi-val { color: var(--warn); }
+  .kpi-err .kpi-val { color: var(--err); }
+  .kpi-accent .kpi-val { color: var(--accent); }
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filter-bar input, .filter-bar select {
+    background: #0d1426; color: var(--text); border: 1px solid var(--border);
+    padding: 9px 12px; border-radius: 8px; font-size: 14px;
+  }
+  .filter-bar input { flex: 1; min-width: 220px; }
+  .issue-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .issue-table th { text-align: left; color: var(--muted); padding: 10px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  .issue-table td { padding: 12px 10px; border-bottom: 1px solid rgba(36,49,84,0.6); vertical-align: top; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+  .tag-crit { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .tag-warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+  .tag-ok { background: rgba(34,197,94,0.18); color: #86efac; }
+  .tag-fix { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+  .cat-lbl, .line-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .loc-pill { background: #1e293b; border: 1px solid #334155; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+  .src-cell { color: #cbd5e1; max-width: 240px; }
+  .tgt-val { font-weight: 600; color: #f8fafc; margin-bottom: 4px; }
+  .msg-txt { color: #fda4af; font-size: 12.5px; }
+  .sugg { margin-top: 6px; font-size: 12.5px; color: #86efac; }
+  code { background: #0b1121; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12.5px; }
+  .empty-ok { padding: 26px; text-align: center; color: #4ade80; background: rgba(34,197,94,0.08); border-radius: 10px; font-weight: 600; }
+  .store-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .store-loc-card { background: #0e1528; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .store-loc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .byte-stat { font-size: 12.5px; font-weight: 700; }
+  .txt-ok { color: var(--ok); } .txt-err { color: var(--err); }
+  .progress-track { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+  .progress-fill { height: 100%; }
+  .bar-ok { background: var(--ok); } .bar-warn { background: var(--warn); } .bar-err { background: var(--err); }
+  .sd-text { font-size: 13.5px; margin: 8px 0; color: #dbeafe; }
+  .trunc-box { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); padding: 8px 10px; border-radius: 8px; font-size: 12.5px; margin-bottom: 10px; }
+  .cut-tail { text-decoration: line-through; color: #f87171; background: rgba(239,68,68,0.2); }
+  .bb-details summary { cursor: pointer; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .bb-pre { background: #090e1c; border: 1px solid var(--border); padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 12px; color: #cbd5e1; white-space: pre-wrap; }
+  .miss-note { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 36px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">ShipLoc Studio · Steam &amp; Indie Localization QA</div>
+      <h1>Chronoforge: Shardbound — Official Localization &amp; Steamworks QA Certificate</h1>
+      <div class="timestamp">Generated 2026-12-31 19:14 UTC · Automated Pre-Release Verification Certificate</div>
+    </div>
+    <div class="badge-pass">RELEASE READY · ALL CRITICAL CHECKS PASSED</div>
+  </header>
+  
+        <section class="card">
+          <div class="section-header">
+            <h2>1. In-Game Localization String Audit</h2>
+            <span class="meta-pill">Locales: zh-cn, zh-tw, de, ru, pt-br, tr</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-val">11</div><div class="kpi-lbl">String Keys</div></div>
+            <div class="kpi"><div class="kpi-val">66</div><div class="kpi-lbl">Localized Cells</div></div>
+            <div class="kpi kpi-ok"><div class="kpi-val">0</div><div class="kpi-lbl">Critical Bugs</div></div>
+            <div class="kpi kpi-ok"><div class="kpi-val">0</div><div class="kpi-lbl">Warnings</div></div>
+            <div class="kpi kpi-accent"><div class="kpi-val">0</div><div class="kpi-lbl">Auto-Repaired</div></div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="search" id="issueSearch" placeholder="Filter by key, language, or text..." oninput="renderIssues()">
+            <select id="sevFilter" onchange="renderIssues()">
+              <option value="all">All Severities</option>
+              <option value="critical">Critical Only</option>
+              <option value="warning">Warnings Only</option>
+            </select>
+            <select id="catFilter" onchange="renderIssues()">
+              <option value="all">All Categories</option>
+              <option value="placeholder">Broken Placeholders</option>
+              <option value="markup">Broken RichText/BBCode</option>
+              <option value="false_friend">Gaming MT False Friends</option>
+              <option value="overflow">UI Button Overflow</option>
+              <option value="untranslated">Missing Translations</option>
+            </select>
+          </div>
+          <div id="issuesContainer"></div>
+          <script>
+            const AUDIT_ISSUES = [];
+            function esc(s) {
+              return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            }
+            function renderIssues() {
+              const q = (document.getElementById('issueSearch').value || '').toLowerCase();
+              const sev = document.getElementById('sevFilter').value;
+              const cat = document.getElementById('catFilter').value;
+              const box = document.getElementById('issuesContainer');
+              const list = AUDIT_ISSUES.filter(it => {
+                if (sev !== 'all' && it.severity !== sev) return false;
+                if (cat !== 'all' && it.category !== cat) return false;
+                if (q && !(it.key + ' ' + it.locale + ' ' + it.source_en + ' ' + it.target_text + ' ' + it.message).toLowerCase().includes(q)) return false;
+                return true;
+              });
+              if (!list.length) {
+                box.innerHTML = '<div class="empty-ok">Zero matching issues — clean localization matrix!</div>';
+                return;
+              }
+              let rows = '<table class="issue-table"><thead><tr><th>Sev</th><th>Key / Line</th><th>Locale</th><th>English Source</th><th>Target & Diagnosis</th></tr></thead><tbody>';
+              for (const it of list) {
+                const sBadge = it.severity === 'critical' ? '<span class="tag tag-crit">CRITICAL</span>' : '<span class="tag tag-warn">WARN</span>';
+                const fixedTag = it.auto_fixed ? ' <span class="tag tag-fix">AUTO-FIXED</span>' : '';
+                const sugg = it.suggestion ? `<div class="sugg">Suggested: <code>${esc(it.suggestion)}</code></div>` : '';
+                rows += `<tr>
+                  <td>${sBadge}${fixedTag}<div class="cat-lbl">${esc(it.category)}</div></td>
+                  <td><code>${esc(it.key)}</code><div class="line-lbl">L${it.line_no}</div></td>
+                  <td><span class="loc-pill">${esc(it.locale)}</span></td>
+                  <td class="src-cell">${esc(it.source_en)}</td>
+                  <td><div class="tgt-val">${esc(it.target_text || '(empty)')}</div><div class="msg-txt">${esc(it.message)}</div>${sugg}</td>
+                </tr>`;
+              }
+              rows += '</tbody></table>';
+              box.innerHTML = rows;
+            }
+            window.addEventListener('DOMContentLoaded', renderIssues);
+          </script>
+        </section>
+        
+  
+        <section class="card">
+          <div class="section-header">
+            <h2>2. Steamworks Storefront Copy &amp; 300-Byte UTF-8 Audit</h2>
+            <span class="meta-pill">7 Languages Verified</span>
+          </div>
+          <div class="store-grid">
+                <div class="store-loc-card">
+                  <div class="store-loc-head">
+                    <span class="loc-pill">EN</span>
+                    <span class="byte-stat txt-ok">
+                      201 / 300 UTF-8 Bytes (199 chars)
+                    </span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill bar-ok" style="width:67%"></div></div>
+                  <p class="sd-text">Rewind combat turns, forge unstable relic combos, and shatter corrupt timelines in Chronoforge: Shardbound—a tactical roguelike deckbuilder built for deep synergy crafting and 60 FPS Steam Deck play.</p>
+                  
+                  <details class="bb-details">
+                    <summary>Steamworks Ready-to-Paste BBCode (943 chars)</summary>
+                    <pre class="bb-pre">[h2]Bend Time. Break the Deck.[/h2]
+[img]{STEAM_APP_IMAGE}/extras/chrono_combat.gif[/img]
+
+[b]Chronoforge: Shardbound[/b] fuses turn-based tactical positioning with high-voltage roguelike deckbuilding. Every card you play leaves an Echo on the timeline—rewind two seconds to stack lethal damage multipliers or dodge boss AoE wipes.
+
+[h3]Core Features[/h3]
+[list]
+[*][b]220+ Upgradable Cards &amp; 90 Cursed Relics:[/b] No filler stat boosts—every relic mutates how your mana and cooldowns behave.
+[*][b]Tactical Timeline Rewind:[/b] Spend Chrono-Shards to undo fatal mistakes or trigger double-cast combos.
+[*][b]Built for Replayability:[/b] 4 distinct Warden classes, 20 Ascension modifiers, and daily seeded runs.
+[*][b]Offline &amp; Controller Native:[/b] Instant boot, full gamepad glyph support, and crisp scaling on Steam Deck.
+[/list]
+
+[hr][/hr]
+Add [b]Chronoforge: Shardbound[/b] to your [i]Steam Wishlist[/i] and play the free Next Fest Demo!</pre>
+                  </details>
+                </div>
+                
+                <div class="store-loc-card">
+                  <div class="store-loc-head">
+                    <span class="loc-pill">ZH-CN</span>
+                    <span class="byte-stat txt-ok">
+                      224 / 300 UTF-8 Bytes (78 chars)
+                    </span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill bar-ok" style="width:75%"></div></div>
+                  <p class="sd-text">在快节奏肉鸽卡牌构筑游戏《时铸：裂界》中回溯战斗回合、锻造禁忌遗物连携！利用时间残响叠加爆炸倍率、预判首领范围杀招，体验超过 220 张卡牌的深度流派构筑。</p>
+                  
+                  <details class="bb-details">
+                    <summary>Steamworks Ready-to-Paste BBCode (499 chars)</summary>
+                    <pre class="bb-pre">[h2]逆转时间轴，构筑逆天卡组[/h2]
+[img]{STEAM_APP_IMAGE}/extras/chrono_combat.gif[/img]
+
+[b]《时铸：裂界》(Chronoforge: Shardbound)[/b] 将回合制走位博弈与高爽感肉鸽卡牌构筑融为一体。你打出的每张牌都会在时间轴上留下“残响”——随时倒流两秒，叠加致命伤害倍率或极限规避首领的全屏必杀技。
+
+[h3]核心特色[/h3]
+[list]
+[*][b]220+ 可强化卡牌与 90 件诅咒遗物：[/b] 拒绝凑数数值卡，每件遗物都会彻底改写法力回复与冷却机制。
+[*][b]战术级时间回溯：[/b] 消耗时之碎片撤回致命失误，或触发双倍咏唱爆发连击。
+[*][b]超高重玩价值：[/b] 4 大守望者职业、20 阶进阶难度词缀与每日固定种子挑战。
+[*][b]纯单机离线与掌机原生适配：[/b] 秒开即玩，完整支持手柄键位图标与 Steam Deck 60 帧流畅运行。
+[/list]
+
+[hr][/hr]
+立即将 [b]《时铸：裂界》[/b] 加入 [i]Steam 愿望单[/i]，免费体验新品节试玩版！</pre>
+                  </details>
+                </div>
+                
+                <div class="store-loc-card">
+                  <div class="store-loc-head">
+                    <span class="loc-pill">ZH-TW</span>
+                    <span class="byte-stat txt-ok">
+                      218 / 300 UTF-8 Bytes (76 chars)
+                    </span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill bar-ok" style="width:73%"></div></div>
+                  <p class="sd-text">在戰術肉鴿卡牌構築遊戲《時鑄：裂界》中回溯戰鬥回合、鍛造禁忌遺物連攜！善用時間殘響疊加爆發傷害、閃避首領範圍殺招，盡情探索逾 220 張卡牌的流派變化。</p>
+                  
+                  <details class="bb-details">
+                    <summary>Steamworks Ready-to-Paste BBCode (495 chars)</summary>
+                    <pre class="bb-pre">[h2]逆轉時間軸，打造極限牌組[/h2]
+[img]{STEAM_APP_IMAGE}/extras/chrono_combat.gif[/img]
+
+[b]《時鑄：裂界》(Chronoforge: Shardbound)[/b] 結合回合制走位策略與高自由度 Roguelike 卡牌構築。打出的每張卡牌都會在時間軸留下「殘響」——隨時倒轉回合，疊加致命倍率或極限閃避首領的範圍必殺技。
+
+[h3]遊戲特色[/h3]
+[list]
+[*][b]220+ 張可升級卡牌與 90 件詛咒遺物：[/b] 拒絕無聊數值填充，每件遺物都能改寫魔力與冷卻機制。
+[*][b]戰術時間回溯：[/b] 消耗時之碎片修正致命失誤，或觸發雙重施法爆發連段。
+[*][b]耐玩度拉滿：[/b] 4 種守望者職業、20 階進階難度挑戰與每日種子排行榜。
+[*][b]支援離線遊玩與手把操作：[/b] 完整適配控制器圖示與 Steam Deck 60 FPS 流暢體驗。
+[/list]
+
+[hr][/hr]
+立即將 [b]《時鑄：裂界》[/b] 加入 [i]Steam 願望清單[/i]，免費暢玩新品節試玩版！</pre>
+                  </details>
+                </div>
+                
+                <div class="store-loc-card">
+                  <div class="store-loc-head">
+                    <span class="loc-pill">DE</span>
+                    <span class="byte-stat txt-ok">
+                      207 / 300 UTF-8 Bytes (202 chars)
+                    </span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill bar-ok" style="width:69%"></div></div>
+                  <p class="sd-text">Spule Kampfrunden zurück, schmiede irre Relikt-Kombos und durchbrich Zeitlinien in Chronoforge: Shardbound – dem taktischen Roguelike-Deckbuilder mit über 220 Karten und voller Steam-Deck-Unterstützung.</p>
+                  
+                  <details class="bb-details">
+                    <summary>Steamworks Ready-to-Paste BBCode (981 chars)</summary>
+                    <pre class="bb-pre">[h2]Manipuliere die Zeit. Entfessle dein Deck.[/h2]
+[img]{STEAM_APP_IMAGE}/extras/chrono_combat.gif[/img]
+
+[b]Chronoforge: Shardbound[/b] verbindet rundenbasierte Taktik-Kämpfe mit kompromisslosem Roguelike-Deckbuilding. Jede ausgespielte Karte hinterlässt ein Echo auf der Zeitlinie – spule Züge zurück, um kritische Schadensmultiplikatoren zu stapeln.
+
+[h3]Highlights[/h3]
+[list]
+[*][b]Über 220 Karten &amp; 90 verfluchte Relikte:[/b] Keine langweiligen Füllkarten – jedes Relikt verändert deine Mana- und Abklingzeit-Mechaniken.
+[*][b]Taktischer Zeit-Rücklauf:[/b] Nutze Chrono-Splitter, um tödliche Boss-Angriffe zu kontern oder Doppelzauber auszulösen.
+[*][b]Enormer Wiederspielwert:[/b] 4 spielbare Klassen, 20 Aufstiegsstufen und tägliche Seed-Runs.
+[*][b]Offline &amp; Steam Deck Ready:[/b] Volle Controller-Unterstützung und flüssige 60 FPS unterwegs.
+[/list]
+
+[hr][/hr]
+Setze [b]Chronoforge: Shardbound[/b] jetzt auf deine [i]Steam-Wunschliste[/i] und spiele die kostenlose Demo!</pre>
+                  </details>
+                </div>
+                
+                <div class="store-loc-card">
+                  <div class="store-loc-head">
+                    <span class="loc-pill">RU</span>
+                    <span class="byte-stat txt-ok">
+                      282 / 300 UTF-8 Bytes (174 chars)
+                    </span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill bar-warn" style="width:94%"></div></div>
+                  <p class="sd-text">Отматывайте ходы, собирайте безумные комбо реликвий и крушите временные линии в тактическом карточном рогалике Chronoforge: Shardbound! Более 220 карт и 60 FPS на Steam Deck.</p>
+                  
+                  <details class="bb-details">
+                    <summary>Steamworks Ready-to-Paste BBCode (944 chars)</summary>
+                    <pre class="bb-pre">[h2]Управляйте временем. Ломайте баланс колоды.[/h2]
+[img]{STEAM_APP_IMAGE}/extras/chrono_combat.gif[/img]
+
+[b]Chronoforge: Shardbound[/b] сочетает пошаговую тактику с динамичным карточным рогаликом. Каждая сыгранная карта оставляет Эхо на шкале времени — отмотайте ход назад, чтобы удвоить критический урон или уйти от смертельной атаки босса.
+
+[h3]Ключевые особенности[/h3]
+[list]
+[*][b]220+ улучшаемых карт и 90 проклятых реликвий:[/b] Никаких пустых бонусов — каждая реликвия меняет механику маны и перезарядки.
+[*][b]Тактическая перемотка времени:[/b] Тратьте хроно-осколки для отмены ошибок и запуска двойных комбо.
+[*][b]Высокая реиграбельность:[/b] 4 уникальных класса, 20 уровней Возвышения и ежедневные забеги.
+[*][b]Офлайн-режим и Steam Deck:[/b] Полная поддержка геймпадов и стабильные 60 кадров в секунду.
+[/list]
+
+[hr][/hr]
+Добавляйте [b]Chronoforge: Shardbound[/b] в [i]список желаемого Steam[/i] и качайте бесплатную демоверсию!</pre>
+                  </details>
+                </div>
+                
+                <div class="store-loc-card">
+                  <div class="store-loc-head">
+                    <span class="loc-pill">PT-BR</span>
+                    <span class="byte-stat txt-ok">
+                      192 / 300 UTF-8 Bytes (188 chars)
+                    </span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill bar-ok" style="width:64%"></div></div>
+                  <p class="sd-text">Volte turnos no tempo, crie combos insanos de relíquias e destrua linhas temporais em Chronoforge: Shardbound — um roguelike tático de cartas com mais de 220 cartas e 60 FPS no Steam Deck.</p>
+                  
+                  <details class="bb-details">
+                    <summary>Steamworks Ready-to-Paste BBCode (948 chars)</summary>
+                    <pre class="bb-pre">[h2]Dobre o Tempo. Quebre o Jogo com Seu Deck.[/h2]
+[img]{STEAM_APP_IMAGE}/extras/chrono_combat.gif[/img]
+
+[b]Chronoforge: Shardbound[/b] une posicionamento tático em turnos com construção de decks roguelike de alta octanagem. Cada carta jogada deixa um Eco na linha do tempo — rebobine jogadas para acumular multiplicadores letais ou escapar de golpes fatais.
+
+[h3]Destaques do Jogo[/h3]
+[list]
+[*][b]220+ Cartas Aprimoráveis e 90 Relíquias Amaldiçoadas:[/b] Sem cartas inúteis — cada relíquia transforma sua mana e tempos de recarga.
+[*][b]Rebobinagem Tática:[/b] Gaste Fragmentos Crono para desfazer erros ou ativar combos duplos.
+[*][b]Fator Replay Infinito:[/b] 4 classes distintas, 20 níveis de Ascensão e desafios diários.
+[*][b]Modo Offline e Steam Deck:[/b] Suporte nativo a controles e desempenho cravado em 60 FPS.
+[/list]
+
+[hr][/hr]
+Adicione [b]Chronoforge: Shardbound[/b] à sua [i]Lista de Desejos no Steam[/i] e jogue a demo gratuita!</pre>
+                  </details>
+                </div>
+                
+                <div class="store-loc-card">
+                  <div class="store-loc-head">
+                    <span class="loc-pill">TR</span>
+                    <span class="byte-stat txt-ok">
+                      203 / 300 UTF-8 Bytes (191 chars)
+                    </span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill bar-ok" style="width:68%"></div></div>
+                  <p class="sd-text">Chronoforge: Shardbound&#x27;da savaş turlarını geri sarın, çılgın yadigâr komboları kurun ve zaman çizgilerini parçalayın! 220&#x27;den fazla kart ve Steam Deck&#x27;te 60 FPS destekli taktiksel roguelike.</p>
+                  
+                  <details class="bb-details">
+                    <summary>Steamworks Ready-to-Paste BBCode (1038 chars)</summary>
+                    <pre class="bb-pre">[h2]Zamanı Bükün. Destenizle Kuralları Yıkın.[/h2]
+[img]{STEAM_APP_IMAGE}/extras/chrono_combat.gif[/img]
+
+[b]Chronoforge: Shardbound[/b], sıra tabanlı taktiksel konumlandırmayı yüksek tempolu roguelike deste kurma mekanikleriyle birleştiriyor. Oynadığınız her kart zaman çizgisinde bir Yankı bırakır; ölümcül hasar çarpanları biriktirmek veya boss saldırılarından kaçmak için zamanı geri sarın.
+
+[h3]Öne Çıkan Özellikler[/h3]
+[list]
+[*][b]220+ Geliştirilebilir Kart ve 90 Lanetli Yadigâr:[/b] Dolgu kart yok — her yadigâr mana ve bekleme süresi mekaniklerini değiştirir.
+[*][b]Taktiksel Zaman Geri Sarma:[/b] Ölümcül hataları geri almak veya çifte büyü komboları tetiklemek için Krono Parçaları harcayın.
+[*][b]Yüksek Tekrar Oynanabilirlik:[/b] 4 farklı sınıf, 20 Yükseliş zorluk seviyesi ve günlük tohumlu koşular.
+[*][b]Çevrimdışı Oynanış ve Steam Deck Uyumu:[/b] Tam kontrolcü desteği ve akıcı 60 FPS performans.
+[/list]
+
+[hr][/hr]
+[b]Chronoforge: Shardbound[/b]&#x27;u hemen [i]Steam İstek Listenize[/i] ekleyin ve ücretsiz demoyu oynayın!</pre>
+                  </details>
+                </div>
+                </div>
+        </section>
+        
+  
+        <section class="card">
+          <div class="section-header">
+            <h2>3. Steamworks Graphical Capsule Asset Audit</h2>
+            <span class="meta-pill">6 Assets Checked</span>
+          </div>
+          
+          <table class="issue-table">
+            <thead><tr><th>Status</th><th>Filename</th><th>Detected Specs</th><th>Steamworks Slot</th><th>Notes</th></tr></thead>
+            <tbody><tr><td><span class="tag tag-ok">PASS</span></td><td><code>header_capsule.png</code></td><td>920×430 (PNG)</td><td>Header Capsule (920×430)</td><td>Complies with Steamworks specification.</td></tr><tr><td><span class="tag tag-ok">PASS</span></td><td><code>library_capsule.png</code></td><td>600×900 (PNG)</td><td>Library Capsule (600×900)</td><td>Complies with Steamworks specification.</td></tr><tr><td><span class="tag tag-ok">PASS</span></td><td><code>library_logo.png</code></td><td>1280×720 (PNG)</td><td>Library Logo (1280×720 Transparent PNG)</td><td>Complies with Steamworks specification.</td></tr><tr><td><span class="tag tag-ok">PASS</span></td><td><code>main_capsule.png</code></td><td>1232×706 (PNG)</td><td>Main Capsule (1232×706)</td><td>Complies with Steamworks specification.</td></tr><tr><td><span class="tag tag-ok">PASS</span></td><td><code>small_capsule.png</code></td><td>462×174 (PNG)</td><td>Small Capsule (462×174)</td><td>Complies with Steamworks specification.</td></tr><tr><td><span class="tag tag-ok">PASS</span></td><td><code>vertical_capsule.png</code></td><td>748×896 (PNG)</td><td>Vertical Capsule (748×896)</td><td>Complies with Steamworks specification.</td></tr></tbody>
+          </table>
+        </section>
+        
+  <footer>Verified by ShipLoc Studio v1.0.0 — Zero-Crash Game Localization &amp; Steamworks Storefront Compliance Engine</footer>
+</div>
+</body>
+</html>
